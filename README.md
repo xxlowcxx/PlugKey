@@ -1,20 +1,72 @@
 # Plug Key
 
-A USB that talks by how many times it is inserted.
+**One USB. Multiple identities. Spoken with your hands.**
 
-| | |
-| --- | --- |
-| What it is | The USB. Insertion count is the signal. |
-| Started as | A second insertion on one stick. It became an emergency language for a failed or locked-out system. |
-| What it is not | IPP. A password file. A bypass. |
-| The language | [IPP](https://github.com/xxlowcxx/IPP). Insertion Plug Presence, the insertion language. It has its own repo. |
-| Status | Inventory and owned-hardware design. Code comes back in a later push. |
-| Owner | LowC. Toolaid. |
+Plug Key is a physical presence key. The stick does not carry a special chip. The *language* of how you insert, remove, and time the plugs is the signal. One stick can present more than one identity and open more than one service because the host sees the cadence, not a file.
 
-A physical insertion is not a setting a program can mute.
+Owner: LowC (Carlos Rodrigues) / Toolaid  
+Language: [IPP](https://github.com/xxlowcxx/IPP) (Independent Plug Protocol) — its own identity, separate from this hardware.
 
-## Mission
+---
 
-Repush the code and finish Plug Key. A bypass stays off this page.
+## What it does (the working version)
 
-The old shared repo [PlugKey-IPP](https://github.com/xxlowcxx/PlugKey-IPP) only points here and at IPP.
+| Plug sequence | What it unlocks | Lifetime |
+|---------------|-----------------|----------|
+| **1 plug** | Key 1 present. You can program / set the master password (Apple-style enrollment). | — |
+| **2 plugs** (within 10 s) | Key 2 / tempo mode. Temporary session keys. | ~5 min |
+| **3 plugs** | Password vault opens. Optional site scan + one-key confirm. | ~10 min |
+| **Recovery cadence** | Deliberate longer sequence for R (revival) / X (emergency) modes. Documented in `docs/RECOVERY.md`. Not triggered by normal 1/2/3 use. | Operator-defined |
+
+Daily essential services stay on the simple 1 / 2 / 3 plugs. Recovery is a longer, intentional cadence so you never open a rescue path by accident.
+
+## Install on a USB right now
+
+1. Copy `plugkey.py` and `requirements.txt` onto the USB stick.
+2. On the host machine:
+   ```bash
+   pip install -r requirements.txt
+   python3 plugkey.py init --path /media/your-usb --password "your-master"
+   ```
+3. Watch for plugs:
+   ```bash
+   python3 plugkey.py watch --path /media/your-usb
+   ```
+   Double-plug within 10 s → tempo. Triple-plug → vault open.
+4. Site scan + one-key confirm (after vault is open):
+   ```bash
+   python3 plugkey.py vault-scan --path /media/your-usb --site github.com --password "your-master"
+   ```
+   Press **Y** (or Enter) to confirm the found password. Any other key rejects it.
+
+Works on Windows, Linux, and macOS. Point `--path` at the drive letter or mount point.
+
+## Recovery / rescue language
+
+The recovery packet is part of this project. See `docs/RECOVERY.md`.
+
+- **R mode** — revival: known-good local profile, trusted store, rescue shell.
+- **X mode** — emergency: keep network dark, local recovery only.
+- The decoder of a recovery cadence should not be a compromised desktop. Prefer early-boot, a tiny watcher, or an isolated environment.
+- Exact operational timings stay operator-local (not in git).
+
+## Project status
+
+This is the revamped, working Plug Key. Earlier drawing-board notes lived in the old PlugKey-IPP repo. Those notes pointed here and at IPP. The language stays in its own repo. The hardware + the runnable tool live here.
+
+## Quick commands
+
+```bash
+python3 plugkey.py init --path /media/usb --password "master"
+python3 plugkey.py plug --path /media/usb          # record one plug
+python3 plugkey.py program --path /media/usb --password "new"   # on plug 1 or 2
+python3 plugkey.py otp --path /media/usb
+python3 plugkey.py tempo --path /media/usb
+python3 plugkey.py vault-add --path /media/usb --name site --secret "pw" --password "master"
+python3 plugkey.py status --path /media/usb
+```
+
+## Philosophy
+
+A physical insertion is not a setting a program can mute. The stick is ordinary. The language is the key.  
+IPP defines the language. Plug Key is the device that speaks it.
